@@ -69,14 +69,27 @@ nav {
         gap: var(--space-md);
     }
     & a {
-        text-decoration: none;
+        text-decoration: transparent;
         color: var(--color-text);
         font-weight: bold;
+        transition: color 200ms ease-out, text-decoration 200ms ease-out;
 
-        &:hover {
+        &:hover,
+        &:focus-visible {
+            color: var(--color-brand);
             text-decoration: underline;
+            text-decoration-color: currentColor;
         }
     }
+}
+
+a {
+    transition: color 200ms ease-out;
+}
+
+a:hover,
+a:focus-visible {
+    color: var(--color-brand);
 }
 
 main {
@@ -94,11 +107,19 @@ section {
     padding: var(--space-md);
     border-radius: var(--radius-md);
     border: 1px solid var(--color-brand);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+    transition: transform 200ms ease-out, box-shadow 200ms ease-out;
     
 }
 
 section > * + * {
     margin-top: var(--space-sm);
+}
+
+section:hover,
+section:focus-within {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.18);
 }
 
 
@@ -127,12 +148,14 @@ button {
     background-color: var(--color-brand);
     color: var(--color-on-brand);
     border: none;
-    padding: var(--space-xs) var(--space-sm);
+    padding: var(--space-xs) var(--space-md);
     cursor: pointer;
     border-radius: var(--radius-sm);
+    transition: background-color 200ms ease-out, color 200ms ease-out;
 }
 
-button:hover {
+button:hover,
+button:focus-visible {
     background-color: var(--color-text);
 }
 
@@ -150,6 +173,17 @@ input, select, textarea {
     margin-top: var(--space-2xs);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
+    transition: border-color 200ms ease-out, box-shadow 200ms ease-out;
+}
+
+input:hover,
+select:hover,
+textarea:hover,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 var(--space-2xs) var(--color-surface);
 }
 
 table {
@@ -189,6 +223,7 @@ footer {
     color: var(--color-brand);
     padding: var(--space-xs) var(--space-sm);
     z-index: 1000;
+    transition: top 200ms ease-out;
 }
 
 .skip-link:focus {
@@ -244,6 +279,12 @@ img {
     border: 1px solid var(--notice-border, var(--color-border));
     border-radius: var(--radius-md);
     margin-bottom: var(--space-xl);
+    transition: background-color 200ms ease-out, border-color 200ms ease-out;
+}
+
+.notice:hover,
+.notice:focus-within {
+    border-color: var(--color-text);
 }
 
 .notice--warning {
@@ -276,6 +317,7 @@ img {
         scroll-behavior: auto !important;
     }
 }
+
 
 
 
