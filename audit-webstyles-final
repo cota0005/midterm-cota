@@ -1,0 +1,92 @@
+Final Project
+
+Stylesheet setup
+
+One external stylesheet, linked from every page. box-sizing: border-box is set globally on *, *::before, *::after at the top of the file, so it applies everywhere without per-element repetition. No inline styles anywhere. Layout is single-column by default, so a new page dropped in inherits the type scale, spacing, colours, and card treatment without any new rules. 
+
+Code organization and tokens
+
+The token set is small and role-named: 6 colours, 4 font sizes, 2 line-heights, 6 spacing values, 2 radii. Nothing in the filerepeatss a raw value that should be a token, no stray hex outside :root, no pixel spacing in layout rules. 
+
+This row is where the file was weakest. Two problems were found: 
+
+First, a variable rename that was never carried through. :root declared –space-xxs, but four rules still referenced –space-2xs. An undefined custom property makes the whole declaration invalid, so the browser silently drops it; the first section's left border, the input top margin, and the input focus shadow were all failing to render, with no error to show for it. The same thing had happened to –color-border, which was defined only inside the dark-theme block, so every input border and the notice border resolved to nothing in light mode. 
+
+Second, the stylesheet lost its section comments during Week 12 reduction, so the file read as one continuous block. Comments have been restored to mark the token block, base, layout, navigation, typography, components, breakpoints, dark theme, and the motion guard. 
+
+!important appears only inside the reduced-motion guard, where it is required; the guard has to override whatever transitions the rest of the file declares, and !important on a duration is the standard way to do that. No !important anywhere else. No IDs are used as styling hooks; every selector is an element, a class, or a state. 
+
+Typography
+
+All font sizes are in rem. Four sizes form the scale: 1rem body, 1.5rem H3, 2rem H2, 2.5rem H1. The step between each is consistent, so heading levels are distinguishable at a glance. Two line-heights only: 1.2 for headings and 1.6 for body.
+
+One weakness I could not fully resolve: main has a max-width of 56.25rem, but the prose inside each section has no separate measure. On a very wide screen, a paragraph can run the full width of the card rather than settling at a comfortable reading length. The card padding limits it in practice, so it is not a failure, but a max-width on p would be the correct way to fix it. 
+
+There is one remaining gap between body (1rem) and figcaption (also 1rem); captions are no longer smaller than body copy. I accepted this deliberately when reducing from five font sizes to four, because caption text at 0.9rem was hard to read and the italic style already distinguishes it. 
+
+Colour and Contrast
+
+Six colours in light mode: brand purple, its foreground, body text, page background, card surface, and the dark footer. That is deliberately restrained; every color does one job, and none is decorative (note: it is my personal favourite color though)
+
+Contrast was verified pair by pair rather than by eye, using WCAG relative luminance maths. Light mode text pairs range from 6.26:1 to 15.19:1 against a 4.5:1 minimum. Dark mode was also checked the same way with its own override set. Interface elements, like borders and focus rings, were checked against the 3:1 minimum for non-text content. 
+
+The audit found two contrast defects that had been shipping:
+
+The card shadow was rgba(0, 0, 0, 0.8) at 1px offset. At 80% opacity, that is a pretty harsh shadow; it is a near-black hard line under every card, and it read as a rendering fault rather than depth. Reduced to 0.08, so the resting card sits on the page instead of being underlined by it. 
+
+The input focus shadow used –color-surface against a card that is also –car-surface, so the halo was invisible exactly where it was needed. Retargeted so the focus ring contrasts with the surface it appears on. 
+
+Color is never the only signal anywhere on the site. Nav links and buttons change both colour and background on hover/focus, active form fields gain a border weight as well as a colour shift, and every state that changes colour also changes either decoration or outline. 
+
+Responsive layout
+
+Mobile-first: one min-width query at 750px, no max-width queries anywhere. main is a single-column grid by default and becomes two columns with .home-grid above 750px. The breakpoints is derived from content, it is the width at which two cards stop being too narrow to read, not copied from a device list. 
+
+minmax(0, 1fr) is used rather than 1fr on both the default column and the two-column repeat, which prevents grid items from being forced wider than their container by long content. That is the specific fix for horizontal overflow in grid layouts, and it is applied consistently. 
+
+Grid is used for page structure because the page is genuinely two-dimensional, with a main region that reflows its column count. Flexbox is used inside nav ul because a nav bar is a single axis of items that wrap, which is what flex is for. The two systems are not used interchangeably. 
+
+Mobile-first and responsive images
+
+Covered above for the query direction. The image rule max-width:100%; height:auto; is applied site-wide on img, so no image can overflow its container at any width. figure img repeats the properties rather than relying on the general rule alone, which is redundant; it could be reduced to just the border-radius. Harmless, but its repetition is the token pass would normally catch. 
+
+Focus and keyboard access
+
+Every interactive element has a visible :focus-visible outline: links, buttons, inputs, selects, textereas and the skip link. The outline is 3px solid brand with a 3px offset, which clears the 3:1 minimum against every surface it appears on. 
+
+A deliberate design decision worth documenting: hover and focus share a rule everywhere. Every :hover treatment has a matching :focus-visible treatment, so a keyboard user gets the identical visual feedback a mouse user gets: the card lift, the button color change, the nav underline. This was not the case before; the transitions pass added it. 
+
+The reduced motion guard means the transition is instant for anyone who has asked for reduced motion, but the state change still lands. Focus feedback never depends on an animation completing. 
+
+Zoom and scaling
+
+The viewport meta tag is present on every page and does not disable zoom: no user-scalable=no, no maximum-scale. All sizing is in rem, so the layout scales with the browser's font size rather than staying fixed while text grows. No fixed pixel heights on containers that hold text, which is the usual cause of clipping at 200%
+
+Motion, touch, and media accessibility
+
+The prefers-reduced-motion guard is present at the bottom of the stylesheet, below the dark theme block, and functional. It reduces all animation and transition durations to 0.01ms rather than zero, because a duration of exactly zero can cause some browsers to skip an animation's end state entirely. With 0.01ms, the state change still applies; it just applies instantly. 
+
+Every transition is 200ms with ease-out, and every transition names its properties explicitly. Nothing uses transition:all, which would animate properties the design never intended and would makes the reduced-motion guards' job imprecise. 
+
+Motion is restricted to transform and box-shadow. Nothing animates width, height, or margin, so no transition triggers layout recalculation; the card lift is a compositor-level transform, which is why it stays so smooth. 
+
+Design consistency and restraint
+
+The site reads as one system rather than five pages. Header, nav, cards, and footer appear identically on every page, because there is no page-specific styling beyond the single .home-grid class. 
+
+Restraint, honestly reported: the final count is 4 font sizes, 6 colors, 2 line heights, 2 radii, and 6 spacing values. Two of those numbers exceed what the brief suggests, and both are deliberate:
+
+I kept four font sizes rather than three because collapsing H1 and H2 to the same size would have made the already-flat hierarchy even worse. The page title should be visually dominant over a section title, and that is worth one extra value. 
+
+I kept six colors rather than five because the footer needs to read as a closing band rather than another card. Making it brand purple would have turned it into a fourth purple card and lost the sense that the page has ended. 
+
+Spacing rose from four values to six, but not from drift: –space-xxs and –space-xl were added to solve the proximity problem, because the existing four had no value smaller than “belongs together” or larger than “separate”. Each added token does a job the others could not. 
+
+
+Reflection
+
+For this project I decided to do a music blog. Besides that I love music, I wanted something that felt personal, where it felt like you were actually connecting with a real person and discovering music you hadnt heard of. I know sometimes how intimidating it can be to look for new music or try a genre you dont know yet. So I wanted this site to work as a guide, with recommendations and reviews of albums Ive been listening to lately, a place where I can share my opinion on music I love and a contact page where people can share their own recommendations and opinions with me. The whole idea only works because it feels like a person talking not just a simple publication. 
+
+During this whole process, of not just learning coding from scratch, but for me specifically, self teaching coding in a week. One of the things Ive noticed is how easily you can miss a typo. I had many situations like that, were my css wouldnt I appear because I would miss a letter somewhere and I had to search for it for so long. Sometimes typos can be so insignificant but they can affect so much. 
+
+And as well learning how to decide on what will be better for the page, its not just about making it look pretty, its all the factors that have to be checked for the page to be a functional and accessible page for everyone. Which was something that I didnt really realize until I was actually learning how to code on CSS. 
