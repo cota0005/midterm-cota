@@ -318,6 +318,20 @@ img {
     }
 }
 
+.embed {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin-top: var(--space-md);
+}
+
+.embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: var(--radius-sm);
+}
 
 
 
