@@ -208,6 +208,16 @@ tfoot {
     font-weight: bold;
 }
 
+.table-wrap {
+    overflow-x: auto;
+    margin-top: var(--space-md);
+}
+
+.table-wrap table {
+    width: 100%;
+    min-width: 28rem;
+}
+
 footer {
     background-color: var(--color-inverse-bg);
     color: var(--color-on-brand);
